@@ -1,7 +1,9 @@
 import ENV from "@/constants/Environment";
-import axios from "axios";
-import { getFromLocalStorage } from "../localStorage";
+import axios, { HttpStatusCode, InternalAxiosRequestConfig } from "axios";
+import { getValidAccessToken, refreshSession, UNAUTHORIZED_EVENT } from "../auth/session";
 const baseURL = ENV.BACKEND_URL;
+
+type RequestConfig = InternalAxiosRequestConfig & { sentToken?: string | null; isRetry?: boolean };
 
 const axiosConfig = axios.create({
   baseURL: `${baseURL}/v1`,
@@ -13,10 +15,14 @@ const axiosConfig = axios.create({
   withCredentials: true,
 });
 
-axiosConfig.interceptors.request.use((config) => {
-  const accessToken = getFromLocalStorage("accessToken");
-  if (accessToken !== undefined) {
-    config.headers.Authorization = "Bearer " + String(accessToken);
+// Login requests carry their own credentials
+const isAuthRequest = (config?: InternalAxiosRequestConfig) => !!config?.url?.startsWith("/auth/");
+
+axiosConfig.interceptors.request.use(async (config: RequestConfig) => {
+  if (isAuthRequest(config)) return config;
+  config.sentToken = await getValidAccessToken();
+  if (config.sentToken) {
+    config.headers.Authorization = `Bearer ${config.sentToken}`;
   }
   return config;
 });
@@ -26,9 +32,12 @@ axiosConfig.interceptors.response.use(
     return response.data;
   },
   async (error) => {
-    if (error.response?.status === 401) {
-      console.log("Unauthorized");
-      // window.location.href = ROUTES.HOME;
+    const config: RequestConfig | undefined = error.config;
+    if (error.response?.status === HttpStatusCode.Unauthorized && config && !isAuthRequest(config)) {
+      if (!config.isRetry && (await refreshSession(config.sentToken ?? null))) {
+        return axiosConfig({ ...config, isRetry: true } as RequestConfig);
+      }
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
     return await Promise.reject(error);
   }

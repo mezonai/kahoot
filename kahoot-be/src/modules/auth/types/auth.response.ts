@@ -7,6 +7,9 @@ export class ResponseToken {
   accessToken: string;
   @ApiProperty()
   @Expose()
+  refreshToken: string;
+  @ApiProperty()
+  @Expose()
   userId: string;
   @ApiProperty()
   @Expose()

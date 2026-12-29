@@ -13,6 +13,7 @@ export interface IGetTokenDTO {
 
 export interface IGetTokenResponse {
   accessToken: string;
+  refreshToken?: string;
   userId: string;
   email: string;
   userName: string;

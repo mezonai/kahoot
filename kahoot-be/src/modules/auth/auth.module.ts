@@ -6,6 +6,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { MezonOAuthService } from './mezon-oauth.service';
+import { RefreshTokenService } from './refresh-token.service';
 
 @Module({
   imports: [
@@ -18,6 +20,12 @@ import { AuthService } from './auth.service';
     TypeOrmModule.forFeature([User]),
   ],
   controllers: [AuthController],
-  providers: [JwtStrategy, AuthService, ConfigService],
+  providers: [
+    JwtStrategy,
+    AuthService,
+    MezonOAuthService,
+    RefreshTokenService,
+    ConfigService,
+  ],
 })
 export class AuthModule {}

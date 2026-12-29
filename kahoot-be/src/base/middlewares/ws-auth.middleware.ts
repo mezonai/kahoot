@@ -26,12 +26,11 @@ export const WSAuthMiddleware = (
       return;
     }
 
-    // ? TODO get from client
-    const header = client.handshake.headers;
-    const bearerToken = header.authorization;
-
-    const token = bearerToken?.split(' ')[1];
-    if (!bearerToken || !token) {
+    // `auth` is sent again on every reconnect, headers are kept for old clients
+    const token =
+      client.handshake.auth?.token ??
+      client.handshake.headers.authorization?.split(' ')[1];
+    if (!token) {
       next(
         new WsException({
           message: 'Please provide valid authorization header to connect',
@@ -40,7 +39,10 @@ export const WSAuthMiddleware = (
       );
       return;
     }
-    await JwtService.verifyAsync(token).catch(() => {
+    let tokenPayload: AccessTokenPayload;
+    try {
+      tokenPayload = await JwtService.verifyAsync<AccessTokenPayload>(token);
+    } catch {
       next(
         new WsException({
           message: 'Please provide valid token to connect',
@@ -48,8 +50,7 @@ export const WSAuthMiddleware = (
         }),
       );
       return;
-    });
-    const tokenPayload = JwtService.decode(token) as AccessTokenPayload;
+    }
     if (
       !tokenPayload ||
       !tokenPayload.userId ||

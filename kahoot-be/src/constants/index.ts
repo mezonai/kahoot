@@ -24,6 +24,12 @@ export const CACHES = {
     // ttl:
   },
 
+  REFRESH_TOKEN: {
+    getKey: (hash: string) => `REFRESH_TOKEN:${hash}`,
+    exprieTime: 60 * 60 * 24 * 30, // 30 days, renewed on every refresh
+    graceTime: 60, // seconds
+  },
+
   CURRENT_QUESTION: {
     getKey: (roomId: string) => `ROOM_QUESTION:${roomId}`,
     exprieTime: (time: number) => time + RECONNECT_WAIT_TIME - 1,
