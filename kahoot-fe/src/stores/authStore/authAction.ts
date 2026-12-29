@@ -21,7 +21,7 @@ const register = (): AppActionType<AUTH_TYPE> => {
   };
 };
 
-const changeCurrentUser = (currentUser: ICurrentUser): AppActionType<AUTH_TYPE> => {
+const changeCurrentUser = (currentUser?: ICurrentUser): AppActionType<AUTH_TYPE> => {
   return {
     type: AUTH_TYPE.CHANGE_CURRENT_USER,
     payload: currentUser,

@@ -5,6 +5,7 @@ import { ROUTES } from "@/routes/routePath";
 import GameActions from "@/stores/gameStore/gameAction";
 import RoomActions from "@/stores/roomStore/roomAction";
 import { MezonWebViewEvent } from "@/types/webview";
+import { getValidAccessToken } from "@/utils/auth/session";
 import { DefaultEventsMap } from "@socket.io/component-emitter";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
@@ -36,8 +37,11 @@ export const SocketProvider = () => {
         reconnection: true,
         reconnectionAttempts: 5,
         reconnectionDelay: 3000,
-        extraHeaders: {
-          Authorization: `Bearer ${authState.currentUser.accessToken}`,
+        // Called on every (re)connect, so an expired token is refreshed first
+        auth: (callback) => {
+          getValidAccessToken()
+            .catch(() => null)
+            .then((token) => callback({ token }));
         },
       });
       socket.current.on("connect", () => {

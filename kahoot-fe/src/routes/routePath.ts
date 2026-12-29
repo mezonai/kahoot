@@ -1,5 +1,6 @@
 export const ROUTES = {
   HOME: "/",
+  LOGIN_CALLBACK: "/login/callback",
   ROOM: "/room",
   SEARCH_ROOM: "/search-room",
   LIST_GAME: "/list-game",

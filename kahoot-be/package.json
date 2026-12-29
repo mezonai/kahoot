@@ -52,7 +52,7 @@
     "js-base64": "^3.7.7",
     "lodash": "^4.17.21",
     "md5": "^2.3.0",
-    "mezon-sdk": "^2.8.55",
+    "mezon-sdk": "^2.10.2",
     "node-schedule": "^2.1.1",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
@@ -97,6 +97,12 @@
       "ts"
     ],
     "rootDir": "src",
+    "moduleNameMapper": {
+      "^@base/(.*)$": "<rootDir>/base/$1",
+      "^@constants$": "<rootDir>/constants",
+      "^@modules/(.*)$": "<rootDir>/modules/$1",
+      "^src/(.*)$": "<rootDir>/$1"
+    },
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"

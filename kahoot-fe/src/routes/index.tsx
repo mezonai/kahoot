@@ -1,10 +1,12 @@
 import MainLayout from "@/layouts/MainLayout";
+import RequireLogin from "@/layouts/RequireLogin";
 import SoundLayout from "@/layouts/SoundLayout";
 import CreateGamePage from "@/pages/CreateGamePage";
 import CreateGameTypePage from "@/pages/CreateGameTypePage";
 import GameDetail from "@/pages/GameDetail";
 import HomePage from "@/pages/HomePage";
 import ListGamePage from "@/pages/ListGamePage";
+import LoginCallbackPage from "@/pages/LoginCallbackPage";
 import PlayGame from "@/pages/PlayGamePage";
 import QuizzPage from "@/pages/QuizzPage";
 import RoomPage from "@/pages/RoomPage";
@@ -22,13 +24,16 @@ const AppRoutes = () => {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          <Route path={ROUTES.LOGIN_CALLBACK} element={<LoginCallbackPage />} />
           <Route element={<SocketProvider />}>
             <Route element={<MainLayout />}>
               <Route path={ROUTES.HOME} element={<HomePage />} />
               <Route path={ROUTES.ROOM} element={<RoomPage />} />
               <Route path={ROUTES.LIST_GAME} element={<ListGamePage />} />
-              <Route path={ROUTES.CREATE_GAME} element={<CreateGamePage />} />
-              <Route path={ROUTES.CREATE_GAME_TYPE} element={<CreateGameTypePage />} />
+              <Route element={<RequireLogin />}>
+                <Route path={ROUTES.CREATE_GAME} element={<CreateGamePage />} />
+                <Route path={ROUTES.CREATE_GAME_TYPE} element={<CreateGameTypePage />} />
+              </Route>
               <Route path={ROUTES.SIMULATE_GAME} element={<SimulateGame />} />
               <Route element={<RoomSocketProvider />}>
                 <Route path={ROUTES.PLAY_GAME} element={<PlayGame />} />
