@@ -5,4 +5,5 @@ export class CreateGameDto extends PickType(Game, [
   'name',
   'description',
   'status',
+  'shuffleQuestions',
 ]) {}

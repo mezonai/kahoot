@@ -16,6 +16,7 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { CreateQuestionDto } from './dto/create-question.dto';
+import { ReorderQuestionsDto } from './dto/reorder-questions.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 import { QuestionService } from './question.service';
 import {
@@ -57,6 +58,19 @@ export class QuestionController {
       gameId,
       payload,
       queryOptionsDto,
+    );
+  }
+
+  @Put('game-questions/:gameId/order')
+  reorderQuestions(
+    @Param('gameId') gameId: string,
+    @UserRequest() payload: AccessTokenPayload,
+    @Body() { questionIds }: ReorderQuestionsDto,
+  ) {
+    return this.questionService.reorderQuestionsAsync(
+      gameId,
+      questionIds,
+      payload,
     );
   }
 

@@ -5,6 +5,7 @@ export interface IGame {
   name: string;
   description: string;
   status: string;
+  shuffleQuestions: boolean;
   isOwner: boolean;
   lastRoom: IRoom | null;
   createdAt: string;
@@ -15,4 +16,5 @@ export interface ICreateGameDTO {
   name: string;
   description?: string;
   status: string;
+  shuffleQuestions?: boolean;
 }

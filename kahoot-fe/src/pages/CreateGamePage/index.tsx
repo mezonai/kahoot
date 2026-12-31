@@ -1,6 +1,8 @@
 import Button from "@/components/Button";
 import ButtonBack from "@/components/ButtonBack";
 import Input from "@/components/Input";
+import MoveButtons from "@/components/MoveButtons";
+import ShuffleQuestionsToggle from "@/components/ShuffleQuestionsToggle";
 import { EQuestionErrorTypes } from "@/constants/QuestionErrorTypes";
 import { EQuestionTypes } from "@/constants/QuestionTypes";
 import { ICreateGameDTO } from "@/interfaces/gameTypes";
@@ -12,6 +14,7 @@ import questionServices from "@/services/questionServices";
 import uploadService from "@/services/uploadService";
 import GameActions from "@/stores/gameStore/gameAction";
 import generateId from "@/utils/functions/generateId";
+import moveItem from "@/utils/functions/moveItem";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -22,6 +25,7 @@ const initialGameData: ICreateGameDTO = {
   name: "",
   description: "description",
   status: "draft",
+  shuffleQuestions: true,
 };
 
 const CreateGamePage = () => {
@@ -49,6 +53,14 @@ const CreateGamePage = () => {
 
   const handleChangeGameData = (key: string, value: string) => {
     setGameData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleMoveQuestion = (from: number, to: number) => {
+    gameDispatch(
+      GameActions.changeListQuestion(
+        moveItem(gameState.listQuestions, from, to)
+      )
+    );
   };
 
   const checkQuestionData = useCallback(() => {
@@ -293,16 +305,34 @@ const CreateGamePage = () => {
               // placeholder="Tên game"
               placeholder="Game Name"
             />
+            <div className="w-full max-w-[500px]">
+              <ShuffleQuestionsToggle
+                checked={gameData.shuffleQuestions ?? true}
+                disabled={isLoading}
+                onChange={(shuffleQuestions) =>
+                  setGameData((prev) => ({ ...prev, shuffleQuestions }))
+                }
+              />
+            </div>
           </div>
         </div>
         <div className="flex flex-col gap-3 mt-5">
           {gameState.listQuestions.map((question, index) => (
-            <QuestionItem
-              isShowDeleteButton={gameState.listQuestions.length > 1}
-              index={index + 1}
-              key={index}
-              question={question}
-            />
+            <div key={question.id ?? index} className="flex items-start gap-2">
+              <MoveButtons
+                index={index}
+                total={gameState.listQuestions.length}
+                disabled={isLoading}
+                onMove={handleMoveQuestion}
+              />
+              <div className="flex-1 min-w-0">
+                <QuestionItem
+                  isShowDeleteButton={gameState.listQuestions.length > 1}
+                  index={index + 1}
+                  question={question}
+                />
+              </div>
+            </div>
           ))}
         </div>
         <div className="flex justify-center items-center gap-2 my-5">

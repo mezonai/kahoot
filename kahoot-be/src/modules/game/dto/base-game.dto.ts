@@ -24,6 +24,10 @@ export class BaseGameDto {
 
   @ApiProperty()
   @Expose()
+  shuffleQuestions: boolean;
+
+  @ApiProperty()
+  @Expose()
   isOwner: boolean;
 
   @ApiProperty()
