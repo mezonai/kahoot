@@ -1,6 +1,7 @@
 import Button from "@/components/Button";
 import ModalConfirm from "@/components/Modal/ModalConfirm";
 import ModalGameTimer from "@/components/Modal/ModalGameTimer";
+import ShuffleQuestionsToggle from "@/components/ShuffleQuestionsToggle";
 import { QueryOptions } from "@/constants/QueryOption";
 import {
   ERoomStatus,
@@ -14,6 +15,7 @@ import { AppContext } from "@/providers/ContextProvider/AppProvider";
 import { GameContext } from "@/providers/ContextProvider/GameProvider";
 import { useSocket } from "@/providers/SocketProvider";
 import { ROUTES } from "@/routes/routePath";
+import gameServices from "@/services/gameServices";
 import roomServices from "@/services/roomServices";
 import GameActions from "@/stores/gameStore/gameAction";
 import { HttpStatusCode } from "axios";
@@ -37,6 +39,7 @@ const GameInfoBox = ({ gameInfo, totalQuestion, owner }: GameInfoBoxProps) => {
   const [openModalUpdateGameTimer, setOpenModalUpdateGameTimer] =
     useState(false);
   const [openModalConfirm, setOpenModalConfirm] = useState(false);
+  const [isSavingShuffle, setIsSavingShuffle] = useState(false);
 
   const handleBackToListGame = () => {
     if (window.history.length > 2) {
@@ -176,6 +179,33 @@ const GameInfoBox = ({ gameInfo, totalQuestion, owner }: GameInfoBoxProps) => {
     gameDispatch(GameActions.changeListRooms(rooms));
   };
 
+  const handleChangeShuffle = async (shuffleQuestions: boolean) => {
+    if (!gameInfo) return;
+    setIsSavingShuffle(true);
+    try {
+      const response = await gameServices.updateGame(gameInfo.id, {
+        name: gameInfo.name,
+        description: gameInfo.description,
+        status: gameInfo.status,
+        shuffleQuestions,
+      });
+      if (response.statusCode !== HttpStatusCode.Ok) {
+        throw new Error("Failed to update question order");
+      }
+      gameDispatch(
+        GameActions.changeSelectedGame({ ...gameInfo, shuffleQuestions })
+      );
+    } catch (error) {
+      console.log("error", error);
+      toast.error(
+        // "Cập nhật thứ tự câu hỏi không thành công"
+        "Failed to update question order"
+      );
+    } finally {
+      setIsSavingShuffle(false);
+    }
+  };
+
   const simulateGame = async () => {
     navigate(ROUTES.SIMULATE_GAME.replace(":gameId", gameInfo?.id ?? ""));
   };
@@ -255,6 +285,15 @@ const GameInfoBox = ({ gameInfo, totalQuestion, owner }: GameInfoBoxProps) => {
           </span>
           <span>{owner}</span>
         </div>
+        {gameInfo && (
+          <div className="mt-3">
+            <ShuffleQuestionsToggle
+              checked={gameInfo.shuffleQuestions ?? true}
+              disabled={isSavingShuffle}
+              onChange={handleChangeShuffle}
+            />
+          </div>
+        )}
       </div>
       {gameState.listRooms?.length > 0 && (
         <div className="mt-6">

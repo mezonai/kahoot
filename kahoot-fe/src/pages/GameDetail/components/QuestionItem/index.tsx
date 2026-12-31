@@ -166,7 +166,15 @@ const QuestionItem = ({
         );
         gameDispatch(GameActions.changeIsCreateQuestionOfGame(false));
         gameDispatch(GameActions.changeIsUpdateQuestionOfGame(false));
-        gameDispatch(GameActions.changeQuestionValue(dataUpdate));
+        // Swap the temporary question for the saved one: later updates, deletes
+        // and reorders need its real id
+        gameDispatch(
+          GameActions.changeListQuestion(
+            gameState.listQuestions.map((item) =>
+              item.id === question.id ? response.data[0] : item
+            )
+          )
+        );
         return;
       }
 

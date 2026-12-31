@@ -6,6 +6,7 @@ import { Game } from '@modules/game/entities/game.entity';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { QUESTION_ORDER } from './constants';
 import { CreateQuestionDto } from './dto/create-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 import { Question } from './entities/question.entity';
@@ -87,11 +88,16 @@ export class QuestionService {
         errorCode: ERROR_CODES.GAME.GAME_NOT_FOUND,
       });
     }
-    const questions = createQuestionDtoes.map((createQuestionDto) => {
+    const lastPosition = await this.questionRepository.maximum('position', {
+      gameId,
+    });
+    const firstPosition = lastPosition === null ? 0 : lastPosition + 1;
+    const questions = createQuestionDtoes.map((createQuestionDto, index) => {
       return this.questionRepository.create({
         ...createQuestionDto,
         gameId,
         ownerId: payload.userId,
+        position: firstPosition + index,
       });
     });
     const createdQuestions = await this.questionRepository.save(questions);
@@ -117,6 +123,7 @@ export class QuestionService {
     );
     const [rawQuestions, count] = await this.questionRepository.findAndCount({
       where: { gameId: game.id },
+      order: QUESTION_ORDER,
       skip,
       take,
     });
@@ -128,6 +135,40 @@ export class QuestionService {
       data: rawQuestions,
       pagination: resPagination,
     };
+  }
+
+  async reorderQuestionsAsync(
+    gameId: string,
+    questionIds: string[],
+    payload: AccessTokenPayload,
+  ) {
+    const game = await this.gameRepository.findOne({
+      where: { id: gameId, ownerId: payload.userId },
+    });
+    if (!game) {
+      throw new BadRequestException({
+        message: `Game with id ${gameId} not found or you are not the owner`,
+        errorCode: ERROR_CODES.GAME.GAME_NOT_FOUND,
+      });
+    }
+    const questions = await this.questionRepository.find({
+      where: { gameId: game.id },
+    });
+    const positions = new Map(questionIds.map((id, index) => [id, index]));
+    const isSameQuestions =
+      positions.size === questions.length &&
+      questions.every((question) => positions.has(question.id));
+    if (!isSameQuestions) {
+      throw new BadRequestException({
+        message: `The questions of this game have changed, please reload and try again`,
+        errorCode: ERROR_CODES.QUESTION.INVALID_QUESTION_ID,
+      });
+    }
+    questions.forEach((question) => {
+      question.position = positions.get(question.id);
+    });
+    await this.questionRepository.save(questions);
+    return { message: `Questions of game ${gameId} have been reordered` };
   }
 
   async getQuestionAsync(questionId: string, payload: AccessTokenPayload) {

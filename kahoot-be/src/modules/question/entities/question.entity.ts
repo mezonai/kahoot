@@ -96,6 +96,11 @@ export class Question extends AbstractEntity {
   @Column()
   gameId: string;
 
+  // Order of the question inside its game
+  @ApiProperty()
+  @Column({ default: 0 })
+  position: number;
+
   // relations
   @ManyToOne(() => User, (user) => user.games, {
     nullable: false,

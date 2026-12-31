@@ -4,7 +4,14 @@ import { Question } from '@modules/question/entities/question.entity';
 import { Room } from '@modules/room/entities/room.entity';
 import { User } from '@modules/user/entities/user.entity';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+  ValidateIf,
+} from 'class-validator';
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { GameStatus } from '../types/game.type';
 
@@ -33,6 +40,13 @@ export class Game extends AbstractEntity {
   @IsEnum(GameStatus)
   @Column({ enum: GameStatus, default: GameStatus.Draft })
   status: GameStatus;
+
+  // false: questions are played in the order the owner arranged them
+  @ApiProperty({ required: false, default: true })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  @Column({ default: true })
+  shuffleQuestions?: boolean;
 
   // relations
   @ManyToOne(() => User, (user) => user.games, {

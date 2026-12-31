@@ -24,6 +24,12 @@ const updateQuestion = async (question: IQuestion): Promise<IAppResponseBase<IQu
   const response: IAppResponseBase<IQuestion> = await axiosConfig.put(`/questions/${question.id}`, question);
   return response;
 };
+const reorderQuestions = async (gameId: string, questionIds: string[]): Promise<IAppResponseBase<{ message: string }>> => {
+  const response: IAppResponseBase<{ message: string }> = await axiosConfig.put(`/questions/game-questions/${gameId}/order`, {
+    questionIds,
+  });
+  return response;
+};
 const deleteQuestion = async (questionId: string): Promise<IAppResponseBase<IQuestion>> => {
   const response: IAppResponseBase<IQuestion> = await axiosConfig.delete(`/questions/${questionId}`);
   return response;
@@ -33,6 +39,7 @@ const questionServices = {
   getGameQuestion,
   getQuestionById,
   updateQuestion,
+  reorderQuestions,
   deleteQuestion,
 };
 export default questionServices;

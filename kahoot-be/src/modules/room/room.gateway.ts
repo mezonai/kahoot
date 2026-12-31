@@ -6,6 +6,7 @@ import {
   RECONNECT_WAIT_TIME,
   WAIT_TIME_PER_QUESTION,
 } from '@constants';
+import { QUESTION_ORDER } from '@modules/question/constants';
 import { GameQuestionDto } from '@modules/question/dto/game-question.dto';
 import { RawGameQuestionDto } from '@modules/question/dto/raw-game-question.dto';
 import { Question } from '@modules/question/entities/question.entity';
@@ -728,10 +729,16 @@ export class RoomGateway
   }
 
   async pickQuestionForRoom(roomId: string) {
-    // Select random question from game except question that already picked
+    // Pick a question that has not been played yet: a random one, or the next
+    // one in order if the owner turned shuffling off
     const room = await this.roomsRepository.findOne({
       where: { id: roomId },
-      select: ['gameId'],
+      relations: { game: true },
+      select: {
+        id: true,
+        gameId: true,
+        game: { id: true, shuffleQuestions: true },
+      },
     });
     const pickedQuestionIds = await this.roomQuestionsRepository.find({
       where: { roomId },
@@ -742,10 +749,15 @@ export class RoomGateway
         gameId: room.gameId,
         id: Not(In(pickedQuestionIds?.map((q) => q.questionId))),
       },
+      order: QUESTION_ORDER,
     });
 
     if (!remianingQuestions || remianingQuestions?.length === 0) {
       return null;
+    }
+
+    if (room.game?.shuffleQuestions === false) {
+      return remianingQuestions[0];
     }
 
     return remianingQuestions[
